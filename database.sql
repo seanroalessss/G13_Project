@@ -1,0 +1,113 @@
+CREATE DATABASE IF NOT EXISTS barangay123
+  CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE barangay123;
+
+CREATE TABLE IF NOT EXISTS users (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  full_name VARCHAR(150) NOT NULL,
+  email VARCHAR(190) NOT NULL UNIQUE,
+  contact_number VARCHAR(30) NULL,
+  password_hash VARCHAR(255) NOT NULL,
+  role ENUM('resident','admin') NOT NULL DEFAULT 'resident',
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS document_requests (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  user_id BIGINT UNSIGNED NOT NULL,
+  document_type VARCHAR(120) NOT NULL,
+  purpose VARCHAR(255) NOT NULL,
+  notes TEXT NULL,
+  status ENUM('Pending','Processing','Ready','Rejected') NOT NULL DEFAULT 'Pending',
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_document_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS concern_reports (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  user_id BIGINT UNSIGNED NOT NULL,
+  purok VARCHAR(80) NOT NULL,
+  street VARCHAR(150) NOT NULL,
+  issue_type VARCHAR(120) NOT NULL,
+  details TEXT NOT NULL,
+  status ENUM('Received','Under Review','Resolved') NOT NULL DEFAULT 'Received',
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_concern_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS healthcenter_schedule (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  day_of_week ENUM('Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday') NOT NULL,
+  opens_at TIME NULL,
+  closes_at TIME NULL,
+  status_note VARCHAR(255) NULL,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS medicines (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  medicine_name VARCHAR(150) NOT NULL UNIQUE,
+  quantity_available INT UNSIGNED NOT NULL DEFAULT 0,
+  unit VARCHAR(30) NOT NULL DEFAULT 'pcs',
+  availability_note VARCHAR(255) NULL,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS announcements (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  admin_id BIGINT UNSIGNED NOT NULL,
+  title VARCHAR(200) NOT NULL,
+  content TEXT NOT NULL,
+  publish_at DATETIME NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_announcement_admin FOREIGN KEY (admin_id) REFERENCES users(id)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS projects (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  project_name VARCHAR(200) NOT NULL,
+  contractor VARCHAR(200) NULL,
+  start_date DATE NULL,
+  end_date DATE NULL,
+  allocated_budget DECIMAL(14,2) NOT NULL DEFAULT 0,
+  purok VARCHAR(80) NULL,
+  street VARCHAR(150) NULL,
+  description TEXT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS barangay_offices (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  office_name VARCHAR(180) NOT NULL UNIQUE,
+  description TEXT NULL,
+  contact_details VARCHAR(255) NULL,
+  office_hours VARCHAR(120) NULL,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS residents (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  user_id BIGINT UNSIGNED NOT NULL UNIQUE,
+  date_of_birth DATE NULL,
+  place_of_birth VARCHAR(180) NULL,
+  years_of_residency SMALLINT UNSIGNED NULL,
+  occupation VARCHAR(150) NULL,
+  civil_status VARCHAR(40) NULL,
+  nationality VARCHAR(80) NULL,
+  education_level VARCHAR(120) NULL,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  CONSTRAINT fk_resident_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS emergency_hotlines (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  agency_name VARCHAR(160) NOT NULL,
+  phone_number VARCHAR(60) NOT NULL,
+  details VARCHAR(255) NULL,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+
+-- Create your first account through the registration page.
+-- To promote that account to administrator, run this in phpMyAdmin
+-- after registration, replacing the email with the administrator's email:
+-- UPDATE users SET role='admin' WHERE email='admin@example.com';
